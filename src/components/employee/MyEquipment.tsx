@@ -2,7 +2,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { Card, Badge, Button } from '../common/UIComponents';
 import { Monitor, Printer, Wifi, Armchair, Calendar, Shield, MapPin, Wrench, Briefcase } from 'lucide-react';
-import { Category } from '../../../types';
+import { Category } from '../../types';
 
 interface MyEquipmentProps {
   onNavigate: (view: string) => void;
@@ -28,8 +28,8 @@ const MyEquipment: React.FC<MyEquipmentProps> = ({ onNavigate }) => {
 
   return (
     <div className="animate-fade-in">
-      <h1 className="text-3xl font-bold text-slate-900 mb-2">My Assigned Equipment</h1>
-      <p className="text-slate-500 mb-8">Manage and track your allocated assets.</p>
+      <h1 className="text-3xl font-bold text-black mb-2">My Assigned Equipment</h1>
+      <p className="text-gray-500 mb-8">Manage and track your allocated assets.</p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {myEquipment.map(eq => {
@@ -38,27 +38,27 @@ const MyEquipment: React.FC<MyEquipmentProps> = ({ onNavigate }) => {
           return (
             <Card key={eq.id} className="flex flex-col h-full group">
               <div className="flex items-start justify-between mb-6">
-                <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <div className="w-12 h-12 bg-[#094715]/5 text-[#094715] rounded-2xl flex items-center justify-center group-hover:bg-[#094715] group-hover:text-white transition-colors duration-300">
                   {getIcon(eq.category)}
                 </div>
                 <Badge status={eq.status} />
               </div>
               
               <div className="flex-1">
-                  <h3 className="text-lg font-bold text-slate-900 mb-1 leading-tight">{eq.name}</h3>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">{eq.category} • {eq.serialNumber}</p>
+                  <h3 className="text-lg font-bold text-black mb-1 leading-tight">{eq.name}</h3>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">{eq.category} • {eq.serialNumber}</p>
                   
-                  <div className="space-y-2.5 text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                  <div className="space-y-2.5 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-100">
                     <div className="flex items-center gap-2.5">
-                        <MapPin size={16} className="text-slate-400 shrink-0"/> 
+                        <MapPin size={16} className="text-gray-400 shrink-0"/> 
                         <span className="truncate">{eq.location}</span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                        <Shield size={16} className="text-slate-400 shrink-0"/> 
+                        <Shield size={16} className="text-gray-400 shrink-0"/> 
                         <span className="truncate">Warranty: {eq.warrantyExpiration}</span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                        <Calendar size={16} className="text-slate-400 shrink-0"/> 
+                        <Calendar size={16} className="text-gray-400 shrink-0"/> 
                         <span className="truncate">{eq.department}</span>
                     </div>
                   </div>
@@ -68,7 +68,7 @@ const MyEquipment: React.FC<MyEquipmentProps> = ({ onNavigate }) => {
               <div className="mt-6">
                  <Button 
                     variant="outline" 
-                    className="w-full flex items-center justify-between group-hover:border-violet-300 group-hover:text-violet-700 transition-colors"
+                    className="w-full flex items-center justify-between group-hover:border-[#094715] group-hover:text-[#094715] transition-colors"
                     onClick={() => onNavigate(`my_requests_filter:${eq.id}`)}
                  >
                     <span className="flex items-center gap-2 font-semibold">
@@ -76,11 +76,11 @@ const MyEquipment: React.FC<MyEquipmentProps> = ({ onNavigate }) => {
                         Maintenance
                     </span>
                     {reqCount > 0 ? (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500 text-white shadow-sm animate-pulse">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600 text-white shadow-sm animate-pulse">
                             {reqCount} ACTIVE
                         </span>
                     ) : (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-400">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gray-100 text-gray-400">
                             0
                         </span>
                     )}
@@ -91,11 +91,11 @@ const MyEquipment: React.FC<MyEquipmentProps> = ({ onNavigate }) => {
         })}
         
         {myEquipment.length === 0 && (
-          <div className="col-span-full text-center py-16 bg-white rounded-2xl border-2 border-dashed border-slate-200">
-             <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="col-span-full text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-200">
+             <div className="w-16 h-16 bg-gray-50 text-gray-300 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Briefcase size={24} />
              </div>
-            <p className="text-slate-500 font-medium">No equipment currently assigned to you.</p>
+            <p className="text-gray-500 font-medium">No equipment currently assigned to you.</p>
           </div>
         )}
       </div>

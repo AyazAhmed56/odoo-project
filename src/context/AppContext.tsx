@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
-import type { 
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { 
   Equipment, 
   MaintenanceRequest, 
   User, 
@@ -7,18 +7,92 @@ import type {
   Category, 
   EquipmentStatus, 
   RequestStatus, 
-  RequestType 
-} from '../../types';
+  RequestType,
+  WorkCenter
+} from '../types';
 
 // --- Mock Data ---
 
+const MOCK_WORK_CENTERS: WorkCenter[] = [
+  { 
+    id: 'wc-it', 
+    name: 'IT Support & Infrastructure', 
+    code: 'IT-001',
+    tags: ['Standard', 'Digital'],
+    alternativeWorkCenterIds: [],
+    costPerHour: 45.00,
+    capacity: 10,
+    timeEfficiency: 95.00,
+    oeeTarget: 85.00,
+    description: 'Handles computers, printers, network, and software assets.', 
+    isActive: true,
+    createdAt: '2023-01-01'
+  },
+  { 
+    id: 'wc-fac', 
+    name: 'Facilities & Furniture', 
+    code: 'FAC-002',
+    tags: ['Physical', 'Heavy'],
+    alternativeWorkCenterIds: ['wc-it'],
+    costPerHour: 30.00,
+    capacity: 5,
+    timeEfficiency: 88.50,
+    oeeTarget: 80.00,
+    description: 'Responsible for desks, chairs, lighting, and general repairs.', 
+    isActive: true,
+    createdAt: '2023-01-01'
+  },
+  { 
+    id: 'wc-asm', 
+    name: 'Assembly Line 1', 
+    code: 'ASM-101',
+    tags: ['Production', 'Critical'],
+    alternativeWorkCenterIds: ['wc-fac'],
+    costPerHour: 120.00,
+    capacity: 50,
+    timeEfficiency: 100.00,
+    oeeTarget: 92.50,
+    description: 'Main product assembly line.', 
+    isActive: true,
+    createdAt: '2023-03-15'
+  },
+  { 
+    id: 'wc-drl', 
+    name: 'Drill Station 1', 
+    code: 'DRL-05',
+    tags: ['Machining'],
+    alternativeWorkCenterIds: [],
+    costPerHour: 65.50,
+    capacity: 1,
+    timeEfficiency: 100.00,
+    oeeTarget: 75.00,
+    description: 'High precision drilling station.', 
+    isActive: true,
+    createdAt: '2023-03-15'
+  }
+];
+
 const MOCK_USERS: User[] = [
   { id: 'emp1', name: 'Alice Johnson', email: 'alice@odoo.com', role: 'EMPLOYEE' },
-  { id: 'tech1', name: 'Bob Smith', email: 'bob@odoo.com', role: 'TECHNICIAN', specialization: Category.PRINTER }, // Bob handles everything in this demo
+  { 
+    id: 'tech1', 
+    name: 'Bob Smith', 
+    email: 'bob@odoo.com', 
+    role: 'TECHNICIAN', 
+    specialization: Category.PRINTER,
+    workCenterId: 'wc-it' // Bob is in IT
+  },
+  { 
+    id: 'tech2', 
+    name: 'Charlie Facilities', 
+    email: 'charlie@odoo.com', 
+    role: 'TECHNICIAN', 
+    specialization: Category.FURNITURE,
+    workCenterId: 'wc-fac' // Charlie is in Facilities
+  }
 ];
 
 const MOCK_EQUIPMENT: Equipment[] = [
-  // Alice's Equipment
   { 
     id: 'eq1', 
     name: 'HP LaserJet Pro', 
@@ -26,6 +100,7 @@ const MOCK_EQUIPMENT: Equipment[] = [
     location: 'Floor 2, Room 204', 
     status: EquipmentStatus.ACTIVE, 
     assignedToUserId: 'emp1',
+    workCenterId: 'wc-it', // Routed to IT
     serialNumber: 'HP-9928-XJ',
     department: 'Administration',
     warrantyExpiration: '2024-12-31'
@@ -37,6 +112,7 @@ const MOCK_EQUIPMENT: Equipment[] = [
     location: 'Floor 2, Desk 12', 
     status: EquipmentStatus.ACTIVE, 
     assignedToUserId: 'emp1',
+    workCenterId: 'wc-it', // Routed to IT
     serialNumber: 'DEL-XPS-7741',
     department: 'Sales',
     warrantyExpiration: '2025-05-20'
@@ -48,6 +124,7 @@ const MOCK_EQUIPMENT: Equipment[] = [
     location: 'Floor 2, Desk 12', 
     status: EquipmentStatus.SCRAPPED, 
     assignedToUserId: 'emp1',
+    workCenterId: 'wc-fac', // Routed to Facilities
     serialNumber: 'FUR-CH-0021',
     department: 'Sales',
     warrantyExpiration: '2022-01-01'
@@ -59,6 +136,7 @@ const MOCK_EQUIPMENT: Equipment[] = [
     location: 'Floor 2, Desk 12', 
     status: EquipmentStatus.ACTIVE, 
     assignedToUserId: 'emp1',
+    workCenterId: 'wc-it',
     serialNumber: 'APL-MBP-9988',
     department: 'Sales',
     warrantyExpiration: '2026-08-15'
@@ -70,6 +148,7 @@ const MOCK_EQUIPMENT: Equipment[] = [
     location: 'Floor 2, Hallway South', 
     status: EquipmentStatus.ACTIVE, 
     assignedToUserId: 'emp1',
+    workCenterId: 'wc-it',
     serialNumber: 'UBNT-AP-5541',
     department: 'IT Infrastructure',
     warrantyExpiration: '2024-03-10'
@@ -83,7 +162,8 @@ const MOCK_REQUESTS: MaintenanceRequest[] = [
     equipmentName: 'HP LaserJet Pro',
     equipmentCategory: Category.PRINTER,
     reportedByUserId: 'emp1',
-    assignedTechnicianId: 'tech1', // Assigned to Bob
+    assignedTechnicianId: 'tech1', 
+    workCenterId: 'wc-it',
     title: 'Paper Jam Error',
     description: 'Printer keeps showing error code E-404 on tray 2.',
     type: RequestType.CORRECTIVE,
@@ -97,7 +177,8 @@ const MOCK_REQUESTS: MaintenanceRequest[] = [
     equipmentName: 'Office Chair Ergo',
     equipmentCategory: Category.FURNITURE,
     reportedByUserId: 'emp1',
-    assignedTechnicianId: 'tech1', // Assigned to Bob
+    assignedTechnicianId: 'tech1',
+    workCenterId: 'wc-fac',
     title: 'Broken Wheel',
     description: 'One wheel fell off.',
     type: RequestType.CORRECTIVE,
@@ -108,7 +189,6 @@ const MOCK_REQUESTS: MaintenanceRequest[] = [
     hoursSpent: 1,
     technicianNotes: 'Cannot be repaired. Scrapped.'
   },
-  // Add a Preventive Request for Calendar Demo
   {
     id: 'req4',
     equipmentId: 'eq2',
@@ -116,13 +196,14 @@ const MOCK_REQUESTS: MaintenanceRequest[] = [
     equipmentCategory: Category.COMPUTER,
     reportedByUserId: 'emp1',
     assignedTechnicianId: 'tech1',
+    workCenterId: 'wc-it',
     title: 'Annual Thermal Paste Check',
     description: 'Preventive maintenance for laptop cooling system.',
     type: RequestType.PREVENTIVE,
     status: RequestStatus.NEW,
     priority: 'Medium',
     dateCreated: '2023-10-26T09:00:00Z',
-    dateScheduled: new Date().toISOString().split('T')[0], // Scheduled for today
+    dateScheduled: new Date().toISOString().split('T')[0],
   }
 ];
 
@@ -132,12 +213,16 @@ interface AppContextType {
   users: User[];
   equipment: Equipment[];
   requests: MaintenanceRequest[];
+  workCenters: WorkCenter[];
   login: (name: string, email: string, role: Role) => void;
   logout: () => void;
-  createRequest: (req: Omit<MaintenanceRequest, 'id' | 'status' | 'dateCreated' | 'assignedTechnicianId'>) => void;
+  createRequest: (req: Omit<MaintenanceRequest, 'id' | 'status' | 'dateCreated' | 'assignedTechnicianId' | 'workCenterId'>) => void;
   updateRequestStatus: (id: string, status: RequestStatus, notes?: string, hours?: number) => void;
+  addWorkCenter: (wc: WorkCenter) => void;
+  updateWorkCenter: (wc: WorkCenter) => void;
   getTechnicianStats: () => { assigned: number; inProgress: number; completed: number };
   getEmployeeStats: () => { totalEquipment: number; raised: number; inProgress: number; completed: number };
+  getFilteredRequests: () => MaintenanceRequest[];
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -147,9 +232,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [equipment, setEquipment] = useState<Equipment[]>(MOCK_EQUIPMENT);
   const [requests, setRequests] = useState<MaintenanceRequest[]>(MOCK_REQUESTS);
+  const [workCenters, setWorkCenters] = useState<WorkCenter[]>(MOCK_WORK_CENTERS);
 
   const login = (name: string, email: string, role: Role) => {
-    // Exact match for the 2 demo users
     const existingUser = MOCK_USERS.find(u => 
       (u.email && u.email.toLowerCase() === email.toLowerCase())
     );
@@ -157,17 +242,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (existingUser) {
       setCurrentUser(existingUser);
     } else {
-      // Fallback for random signups (assigning them to emp1 data logic mostly)
       const newUser: User = {
         id: `user-${Date.now()}`,
         name: name,
         email: email,
         role: role,
-        specialization: role === 'TECHNICIAN' ? Category.PRINTER : undefined
+        // Default assignment for demo new users
+        workCenterId: role === 'TECHNICIAN' ? 'wc-it' : undefined
       };
       setCurrentUser(newUser);
 
-      // Give new employees stuff so they can test
       if (role === 'EMPLOYEE') {
         const starterKit: Equipment[] = [
             { 
@@ -177,18 +261,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               location: 'Desk A1', 
               status: EquipmentStatus.ACTIVE, 
               assignedToUserId: newUser.id,
+              workCenterId: 'wc-it',
               serialNumber: `TP-${Date.now()}`,
-              department: 'General',
-              warrantyExpiration: '2025-01-01'
-            },
-            { 
-              id: `eq-${Date.now()}-2`, 
-              name: 'Canon ImageClass', 
-              category: Category.PRINTER, 
-              location: 'Desk A1', 
-              status: EquipmentStatus.ACTIVE, 
-              assignedToUserId: newUser.id,
-              serialNumber: `CN-${Date.now()}`,
               department: 'General',
               warrantyExpiration: '2025-01-01'
             },
@@ -204,20 +278,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCurrentUser(null);
   };
 
-  const createRequest = (reqData: Omit<MaintenanceRequest, 'id' | 'status' | 'dateCreated' | 'assignedTechnicianId'>) => {
-    // DEMO LOGIC: Always assign to Bob (tech1) so the state is shared immediately
-    const bob = MOCK_USERS.find(u => u.id === 'tech1');
-    
+  const createRequest = (reqData: Omit<MaintenanceRequest, 'id' | 'status' | 'dateCreated' | 'assignedTechnicianId' | 'workCenterId'>) => {
+    // 1. Find equipment to get correct Work Center
+    const targetEq = equipment.find(e => e.id === reqData.equipmentId);
+    if (!targetEq) return;
+
+    // 2. Auto-assign to work center based on equipment
+    const workCenterId = targetEq.workCenterId;
+
+    // 3. Round-robin or default assignment logic could go here. 
+    // For demo, we assign to 'unassigned' initially, or a default tech in that center.
+    const defaultTech = MOCK_USERS.find(u => u.role === 'TECHNICIAN' && u.workCenterId === workCenterId);
+
     const newRequest: MaintenanceRequest = {
       ...reqData,
       id: `req-${Date.now()}`,
+      workCenterId: workCenterId,
       status: RequestStatus.NEW,
       dateCreated: new Date().toISOString(),
-      assignedTechnicianId: bob ? bob.id : 'tech1', // FORCE ASSIGNMENT TO BOB
+      assignedTechnicianId: defaultTech ? defaultTech.id : 'unassigned', 
     };
     setRequests(prev => [newRequest, ...prev]);
     
-    // Update equipment status
     setEquipment(prev => prev.map(eq => 
       eq.id === reqData.equipmentId ? { ...eq, status: EquipmentStatus.MAINTENANCE } : eq
     ));
@@ -227,18 +309,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRequests(prev => prev.map(req => {
       if (req.id !== id) return req;
       
-      const updatedReq = {
+      return {
         ...req,
         status,
         technicianNotes: notes !== undefined ? notes : req.technicianNotes,
         hoursSpent: hours !== undefined ? hours : req.hoursSpent,
         dateCompleted: (status === RequestStatus.REPAIRED || status === RequestStatus.SCRAP) ? new Date().toISOString() : undefined
       };
-      
-      return updatedReq;
     }));
 
-    // If scrapped or repaired, update equipment status globally
     if (status === RequestStatus.SCRAP) {
       const req = requests.find(r => r.id === id);
       if (req) {
@@ -256,13 +335,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const addWorkCenter = (wc: WorkCenter) => {
+    setWorkCenters(prev => [...prev, wc]);
+  };
+
+  const updateWorkCenter = (wc: WorkCenter) => {
+    setWorkCenters(prev => prev.map(w => w.id === wc.id ? wc : w));
+  };
+
+  // Helper to filter requests based on Role and Work Center
+  const getFilteredRequests = () => {
+    if (!currentUser) return [];
+    if (currentUser.role === 'EMPLOYEE') {
+      return requests.filter(r => r.reportedByUserId === currentUser.id);
+    }
+    // Technician: Only see requests in their Work Center
+    return requests.filter(r => r.workCenterId === currentUser.workCenterId);
+  };
+
   const getTechnicianStats = () => {
-    // For Bob, he sees everything assigned to tech1
-    const myTasks = requests.filter(r => r.assignedTechnicianId === 'tech1'); 
+    // Only count stats for the Technician's Work Center
+    const myWorkCenterRequests = getFilteredRequests(); 
     return {
-      assigned: myTasks.filter(r => r.status === RequestStatus.NEW).length,
-      inProgress: myTasks.filter(r => r.status === RequestStatus.IN_PROGRESS).length,
-      completed: myTasks.filter(r => r.status === RequestStatus.REPAIRED || r.status === RequestStatus.SCRAP).length,
+      assigned: myWorkCenterRequests.filter(r => r.status === RequestStatus.NEW).length,
+      inProgress: myWorkCenterRequests.filter(r => r.status === RequestStatus.IN_PROGRESS).length,
+      completed: myWorkCenterRequests.filter(r => r.status === RequestStatus.REPAIRED || r.status === RequestStatus.SCRAP).length,
     };
   };
 
@@ -284,13 +381,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isAuthenticated,
       users: MOCK_USERS,
       equipment, 
-      requests, 
+      requests,
+      workCenters, 
       login,
       logout, 
       createRequest, 
       updateRequestStatus,
+      addWorkCenter,
+      updateWorkCenter,
       getTechnicianStats,
-      getEmployeeStats
+      getEmployeeStats,
+      getFilteredRequests
     }}>
       {children}
     </AppContext.Provider>

@@ -1,41 +1,41 @@
 import React from 'react';
-import { RequestStatus, EquipmentStatus, } from '../../../types';
+import { RequestStatus, EquipmentStatus, RequestType } from '../../types';
 
 export const Card: React.FC<{ children: React.ReactNode; className?: string; onClick?: () => void }> = ({ children, className = '', onClick }) => (
   <div 
     onClick={onClick} 
-    className={`bg-white rounded-2xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-slate-100 p-6 ${onClick ? 'cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300' : ''} ${className}`}
+    className={`bg-white rounded-2xl shadow-lg border border-gray-100 p-6 ${onClick ? 'cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300' : ''} ${className}`}
   >
     {children}
   </div>
 );
 
 export const Badge: React.FC<{ status: string }> = ({ status }) => {
-  let colorClass = 'bg-slate-100 text-slate-600 ring-1 ring-slate-200';
+  let colorClass = 'bg-gray-100 text-gray-800 border border-gray-200';
 
   switch (status) {
     // Request Statuses
     case RequestStatus.NEW:
-      colorClass = 'bg-blue-50 text-blue-700 ring-1 ring-blue-200';
+      colorClass = 'bg-gray-100 text-gray-700 border border-gray-300';
       break;
     case RequestStatus.IN_PROGRESS:
-      colorClass = 'bg-amber-50 text-amber-700 ring-1 ring-amber-200';
+      colorClass = 'bg-[#094715]/10 text-[#094715] border border-[#094715]/20';
       break;
     case RequestStatus.REPAIRED:
-      colorClass = 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200';
+      colorClass = 'bg-[#094715] text-white border border-[#094715]';
       break;
     case RequestStatus.SCRAP:
-      colorClass = 'bg-rose-50 text-rose-700 ring-1 ring-rose-200';
+      colorClass = 'bg-black text-white border border-black';
       break;
     // Equipment Statuses
     case EquipmentStatus.ACTIVE:
-      colorClass = 'bg-emerald-100/50 text-emerald-700 ring-1 ring-emerald-200';
+      colorClass = 'bg-[#094715]/10 text-[#094715] border border-[#094715]/20';
       break;
     case EquipmentStatus.MAINTENANCE:
-      colorClass = 'bg-amber-100/50 text-amber-700 ring-1 ring-amber-200';
+      colorClass = 'bg-orange-50 text-orange-700 border border-orange-200';
       break;
     case EquipmentStatus.SCRAPPED:
-      colorClass = 'bg-slate-100 text-slate-500 ring-1 ring-slate-200';
+      colorClass = 'bg-gray-900 text-white border border-gray-900';
       break;
     default:
       break;
@@ -59,19 +59,19 @@ export const Button: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { 
   
   switch(variant) {
     case 'primary': 
-      variantStyle = "bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:shadow-lg hover:shadow-indigo-500/30 border border-transparent"; 
+      variantStyle = "bg-[#094715] text-white hover:bg-[#06320e] shadow-md hover:shadow-lg border border-transparent"; 
       break;
     case 'secondary': 
-      variantStyle = "bg-slate-800 text-white hover:bg-slate-900 hover:shadow-lg hover:shadow-slate-500/20"; 
+      variantStyle = "bg-black text-white hover:bg-gray-900 hover:shadow-lg"; 
       break;
     case 'danger': 
-      variantStyle = "bg-rose-500 text-white hover:bg-rose-600 hover:shadow-lg hover:shadow-rose-500/30"; 
+      variantStyle = "bg-red-600 text-white hover:bg-red-700 hover:shadow-lg"; 
       break;
     case 'outline': 
-      variantStyle = "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm"; 
+      variantStyle = "bg-white border border-gray-200 text-black hover:bg-gray-50 hover:border-gray-300 shadow-sm"; 
       break;
     case 'ghost': 
-      variantStyle = "text-slate-600 hover:bg-slate-100 hover:text-slate-900"; 
+      variantStyle = "text-gray-600 hover:bg-gray-100 hover:text-black"; 
       break;
   }
 
@@ -91,7 +91,7 @@ export const StatusPipeline: React.FC<{ currentStatus: RequestStatus; onStatusCl
   ];
 
   return (
-    <div className="flex bg-slate-100 p-1 rounded-xl">
+    <div className="flex bg-gray-100 p-1 rounded-xl">
       {steps.map((step) => {
         const isActive = step === currentStatus;
         return (
@@ -102,8 +102,8 @@ export const StatusPipeline: React.FC<{ currentStatus: RequestStatus; onStatusCl
             className={`
               flex-1 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all duration-300
               ${isActive 
-                ? 'bg-white text-violet-700 shadow-md transform scale-100' 
-                : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50 scale-95'}
+                ? 'bg-[#094715] text-white shadow-md transform scale-100' 
+                : 'text-gray-500 hover:text-black hover:bg-gray-200/50 scale-95'}
             `}
           >
             {step}

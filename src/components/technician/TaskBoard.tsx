@@ -9,13 +9,10 @@ interface TaskBoardProps {
 }
 
 const TaskBoard: React.FC<TaskBoardProps> = ({ onNavigate }) => {
-  const { currentUser, requests, users } = useApp();
+  const { currentUser, getFilteredRequests, users } = useApp();
 
-  // Filter tasks for this technician
-  const myTasks = requests.filter(r => 
-    r.assignedTechnicianId === currentUser.id || 
-    (currentUser.specialization && r.equipmentCategory === currentUser.specialization)
-  );
+  // Use the context helper to get Work Center restricted requests
+  const myTasks = getFilteredRequests();
 
   const columns = [
     { title: 'New / Assigned', status: RequestStatus.NEW },

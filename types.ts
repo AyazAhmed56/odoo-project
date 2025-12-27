@@ -25,6 +25,21 @@ export enum RequestType {
   PREVENTIVE = 'Preventive'
 }
 
+export interface WorkCenter {
+  id: string;
+  name: string;
+  code: string;
+  tags: string[];
+  alternativeWorkCenterIds: string[];
+  costPerHour: number;
+  capacity: number;
+  timeEfficiency: number;
+  oeeTarget: number;
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
 export interface Equipment {
   id: string;
   name: string;
@@ -32,8 +47,8 @@ export interface Equipment {
   location: string;
   status: EquipmentStatus;
   assignedToUserId: string;
+  workCenterId: string; // Linked to Work Center
   image?: string;
-  // New Fields per PDF
   serialNumber: string;
   department: string;
   warrantyExpiration: string;
@@ -46,13 +61,14 @@ export interface MaintenanceRequest {
   equipmentCategory: Category;
   reportedByUserId: string;
   assignedTechnicianId: string;
+  workCenterId: string; // Routed via Work Center
   title: string;
   description: string;
   type: RequestType;
   status: RequestStatus;
   priority: 'Low' | 'Medium' | 'High';
   dateCreated: string;
-  dateScheduled?: string; // For preventive
+  dateScheduled?: string; 
   dateCompleted?: string;
   technicianNotes?: string;
   hoursSpent?: number;
@@ -63,5 +79,6 @@ export interface User {
   name: string;
   email?: string;
   role: Role;
-  specialization?: Category; // For technicians
+  specialization?: Category; 
+  workCenterId?: string; // Technicians belong to a Work Center
 }
